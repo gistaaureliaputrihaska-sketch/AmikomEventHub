@@ -17,9 +17,18 @@ class EventController extends Controller
         return view('checkout');
     }
 
-    function ticket(){
-        return view('ticket');
+    function ticket($order_id){
+    $transaction = \App\Models\Transaction::with(['event', 'review'])->where('order_id', $order_id)->firstOrFail();
+
+    $canReview = false;
+    if (in_array(strtolower($transaction->status), ['success', 'settlement']) && !$transaction->review) {
+        if (now()->gte($transaction->event->date->copy()->addDay())) {
+            $canReview = true;
+        }
     }
+
+    return view('ticket', compact('transaction', 'canReview'));
+}
 
     public function byCategory($slug)
     {

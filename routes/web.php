@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\MidtransWebhookController;
+use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\ReviewController;
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -25,7 +27,7 @@ Route::view('/bantuan', 'bantuan');
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
 Route::get('/checkout', [EventController::class, 'checkout'])->name('checkout');
-Route::get('/my-ticket', [EventController::class, 'ticket'])->name('ticket');
+Route::get('/my-ticket/{order_id}', [EventController::class, 'ticket'])->name('ticket');
 Route::get('/api/events', [EventController::class, 'filterByCategory']);
 Route::get('/checkout/{event}', [App\Http\Controllers\CheckoutController::class, 'create'])->name('checkout.create');
 Route::post('/checkout/{event}', [App\Http\Controllers\CheckoutController::class, 'store'])->name('checkout.store');
@@ -33,6 +35,21 @@ Route::post('/checkout/{event}', [App\Http\Controllers\CheckoutController::class
 // ROUTE — Pembayaran & Sukses
 Route::get('/payment/{order_id}', [\App\Http\Controllers\CheckoutController::class, 'payment'])->name('checkout.payment');
 Route::get('/success/{order_id}', [\App\Http\Controllers\CheckoutController::class, 'success'])->name('checkout.success');
+
+/*
+|--------------------------------------------------------------------------
+| LOGIN GOOGLE (SSO)
+|--------------------------------------------------------------------------
+*/
+Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('google.login');
+Route::get('/auth/google/callback', [GoogleController::class, 'callback']);
+
+/*
+|--------------------------------------------------------------------------
+| RATING & REVIEW
+|--------------------------------------------------------------------------
+*/
+Route::post('/review/{order_id}', [ReviewController::class, 'store'])->name('review.store');
 
 /*
 |--------------------------------------------------------------------------
